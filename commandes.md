@@ -10,3 +10,8 @@ Dans PowerShell, à la racine du projet :
 powershell
 dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.0
 dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.0
+
+# migrations
+
+dotnet ef migrations add InitialCreate
+dotnet ef database update
