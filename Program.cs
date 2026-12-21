@@ -1,4 +1,6 @@
 using GestionProduits.Data;
+using GestionProduits.Interfaces;
+using GestionProduits.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +10,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<ICategorieService, CategorieService>();
+builder.Services.AddScoped<IProduitService, ProduitService>();
 
 builder.Services.AddControllersWithViews();
 

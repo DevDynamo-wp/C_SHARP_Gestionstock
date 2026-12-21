@@ -1,0 +1,25 @@
+@model CategorieDto
+
+@{
+    ViewData["Title"] = "Supprimer la catégorie";
+}
+
+<h1>Supprimer la catégorie</h1>
+
+<p class="text-danger">Voulez-vous vraiment supprimer cette catégorie ?</p>
+
+<dl class="row">
+    <dt class="col-sm-2">Nom</dt>
+    <dd class="col-sm-10">@Model.Nom</dd>
+
+    <dt class="col-sm-2">Description</dt>
+    <dd class="col-sm-10">@Model.Description</dd>
+
+    <dt class="col-sm-2">Produits</dt>
+    <dd class="col-sm-10">@Model.NombreProduits</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

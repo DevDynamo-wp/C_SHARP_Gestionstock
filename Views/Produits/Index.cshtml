@@ -1,0 +1,44 @@
+@model List<ProduitDto>
+
+@{
+    ViewData["Title"] = "Produits";
+}
+
+<h1>Produits</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nouveau produit</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Aucun produit pour le moment.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>catégorie</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var produit in Model)
+            {
+                <tr>
+                    <td>@produit.Nom</td>
+                    <td>@produit.Prix</td>
+                    <td>@produit.QuantiteStock</td>
+                    <td>@produit.DateCreation</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@produit.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@produit.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

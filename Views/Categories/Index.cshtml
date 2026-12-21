@@ -1,0 +1,43 @@
+@model List<CategorieDto>
+
+@{
+    ViewData["Title"] = "Catégories";
+}
+
+<h1>Catégories</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nouvelle catégorie</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Aucune catégorie pour le moment.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Produits</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var categorie in Model)
+            {
+                <tr>
+                    <td>@categorie.Nom</td>
+                    <td>@categorie.Description</td>
+                    <td>@categorie.NombreProduits</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@categorie.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@categorie.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
