@@ -14,5 +14,5 @@ public class ProduitDto
 
     public int CategorieId { get; set; }
 
-    public DateTime DateCreation { get; set; } = DateTime.UtcNow;
+    public DateOnly DateCreation { get; set; }
 }

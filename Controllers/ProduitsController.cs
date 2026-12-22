@@ -1,28 +1,42 @@
 using GestionProduits.DTOs;
 using GestionProduits.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GestionProduits.Controllers;
 
 public class ProduitsController : Controller
 {
     private readonly IProduitService _service;
+    private readonly ICategorieService _categorieService;
 
-    public ProduitsController(IProduitService service)
+    public ProduitsController(
+        IProduitService service,
+        ICategorieService categorieService)
     {
         _service = service;
+        _categorieService = categorieService;
     }
+
+    private async Task ChargerCategoriesAsync(int categorieId = 0)
+{
+    var categories = await _categorieService.ObtenirToutesAsync();
+    ViewBag.Categories = new SelectList(categories, "Id", "Nom", categorieId);
+}
+
 
     // GET: /Produits
     public async Task<IActionResult> Index()
     {
         var produits = await _service.ObtenirToutesAsync();
+        await ChargerCategoriesAsync();
         return View(produits);
     }
 
     // GET: /Produits/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await ChargerCategoriesAsync();
         return View(new CreerProduitDto());
     }
 
@@ -33,6 +47,7 @@ public class ProduitsController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await ChargerCategoriesAsync();
             return View(dto);
         }
 
@@ -43,19 +58,24 @@ public class ProduitsController : Controller
     // GET: /Produits/Edit/5
     public async Task<IActionResult> Edit(int id)
     {
-        var categorie = await _service.ObtenirParIdAsync(id);
+        var produit = await _service.ObtenirParIdAsync(id);
 
-        if (categorie is null)
+        if (produit is null)
         {
             return NotFound();
         }
 
         var dto = new ModifierProduitDto
         {
-            Id = categorie.Id,
-            Nom = categorie.Nom,
-            Description = categorie.Description
+            Id = produit.Id,
+            Nom = produit.Nom,
+            CategorieId = produit.CategorieId,
+            Prix = produit.Prix,
+            QuantiteStock = produit.QuantiteStock,
+            Description = produit.Description
         };
+
+        await ChargerCategoriesAsync(produit.CategorieId);
 
         return View(dto);
     }
@@ -67,6 +87,7 @@ public class ProduitsController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await ChargerCategoriesAsync();
             return View(dto);
         }
 
@@ -83,14 +104,14 @@ public class ProduitsController : Controller
     // GET: /Produits/Delete/5
     public async Task<IActionResult> Delete(int id)
     {
-        var categorie = await _service.ObtenirParIdAsync(id);
+        var produit = await _service.ObtenirParIdAsync(id);
 
-        if (categorie is null)
+        if (produit is null)
         {
             return NotFound();
         }
 
-        return View(categorie);
+        return View(produit);
     }
 
     // POST: /Produits/Delete/5

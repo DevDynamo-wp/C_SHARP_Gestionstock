@@ -16,24 +16,25 @@
 }
 else
 {
-    <table class="table table-striped">
+    <table class="table table-striped pd-right-20">
         <thead>
             <tr>
-                <th>Nom</th>
-                <th>Description</th>
-                <th>catégorie</th>
-                <th></th>
+                <th class="text-center" >Nom</th>
+                <th class="text-center" >Description</th>
+                <th class="text-center" >Quantité</th>
+                <th class="text-center" >Date</th>
+                <th class="text-center" >Action</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var produit in Model)
             {
                 <tr>
-                    <td>@produit.Nom</td>
-                    <td>@produit.Prix</td>
-                    <td>@produit.QuantiteStock</td>
-                    <td>@produit.DateCreation</td>
-                    <td>
+                    <td class="text-center">@produit.Nom</td>
+                    <td class="text-center">@produit.Prix</td>
+                    <td class="text-center">@produit.QuantiteStock</td>
+                    <td class="text-center">@produit.DateCreation</td>
+                    <td class="text-center" >
                         <a asp-action="Edit" asp-route-id="@produit.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
                         <a asp-action="Delete" asp-route-id="@produit.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
                     </td>

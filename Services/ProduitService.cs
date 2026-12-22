@@ -24,6 +24,7 @@ public class ProduitService : IProduitService
             {
                 Id = p.Id,
                 Nom = p.Nom,
+                CategorieId = p.CategorieId,
                 Description = p.Description,
                 Prix = p.Prix,
                 QuantiteStock = p.QuantiteStock,
@@ -42,6 +43,7 @@ public class ProduitService : IProduitService
             {
                 Id = p.Id,
                 Nom = p.Nom,
+                CategorieId = p.CategorieId,
                 Description = p.Description,
                 Prix = p.Prix,
                 QuantiteStock = p.QuantiteStock,
@@ -55,6 +57,7 @@ public class ProduitService : IProduitService
         var produit = new Produit
         {
                 Nom = dto.Nom,
+                CategorieId = dto.CategorieId,
                 Description = dto.Description,
                 Prix = dto.Prix,
                 QuantiteStock = dto.QuantiteStock,
@@ -75,11 +78,12 @@ public class ProduitService : IProduitService
         }
 
         produit.Nom = dto.Nom;
+        produit.CategorieId = dto.CategorieId;
         produit.Description = dto.Description;
         produit.Prix = dto.Prix;
         produit.QuantiteStock = dto.QuantiteStock;
         produit.DateCreation = dto.DateCreation;
-        
+
         await _context.SaveChangesAsync();
         return true;
     }

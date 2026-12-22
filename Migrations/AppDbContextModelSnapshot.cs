@@ -55,8 +55,8 @@ namespace GestionProduits.Migrations
                     b.Property<int>("CategorieId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("DateCreation")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly>("DateCreation")
+                        .HasColumnType("date");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)

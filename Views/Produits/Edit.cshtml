@@ -12,6 +12,14 @@
     <input type="hidden" asp-for="Id" />
 
     <div class="mb-3">
+        <label asp-for="CategorieId" class="form-label"></label>
+        <select asp-for="CategorieId" asp-items="ViewBag.Categories" class="form-select">
+            <option value="">-- Sélectionnez une catégorie --</option>
+        </select>
+        <span asp-validation-for="CategorieId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="Nom" class="form-label"></label>
         <input asp-for="Nom" class="form-control" />
         <span asp-validation-for="Nom" class="text-danger"></span>

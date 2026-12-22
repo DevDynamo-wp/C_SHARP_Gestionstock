@@ -12,7 +12,8 @@ public class AppDbContext : DbContext
     public DbSet<Categorie> Categories => Set<Categorie>();
 
     public DbSet<Produit> Produits => Set<Produit>();
-
+    public DbSet<Vente> Ventes => Set<Vente>();
+    public DbSet<LigneVente> LigneVentes => Set<LigneVente>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Categorie>(entity =>
@@ -32,5 +33,31 @@ public class AppDbContext : DbContext
                   .HasForeignKey(p => p.CategorieId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<Vente>(entity =>
+        {
+            entity.Property(v => v.Reference).IsRequired().HasMaxLength(150);
+            entity.Property(v => v.NbreProduit);
+            entity.Property(v => v.TotalVente).HasPrecision(18, 2);
+        });
+        
+        modelBuilder.Entity<LigneVente>(entity =>
+        {
+            entity.Property(l => l.Reference).IsRequired().HasMaxLength(150);
+            entity.Property(l => l.PrixUnitaire).HasPrecision(18, 2);
+
+            // Relation avec Vente
+            entity.HasOne(l => l.vente)
+                .WithMany(v => v.LignesVente)
+                .HasForeignKey(l => l.VenteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relation avec Produit (à adapter selon le nom de ta collection dans Produit)
+            entity.HasOne(l => l.produit)
+                .WithMany() // ou .WithMany() si Produit n'a pas de liste
+                .HasForeignKey(l => l.ProduitId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
     }
 }

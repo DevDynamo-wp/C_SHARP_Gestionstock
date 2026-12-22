@@ -12,7 +12,7 @@ public class Produit
 
     public int QuantiteStock { get; set; }
 
-    public DateTime DateCreation { get; set; } = DateTime.UtcNow;
+    public DateOnly DateCreation { get; set; }
 
     // Clé étrangère vers la table Categories
     public int CategorieId { get; set; }

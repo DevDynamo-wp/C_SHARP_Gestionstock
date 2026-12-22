@@ -26,9 +26,9 @@ public class ModifierProduitDto
     [Display(Name = "Quantité en stock")]
     public int QuantiteStock { get; set; }
 
-    [DataType(DataType.DateTime)]
+    [DataType(DataType.Date)]
     [Display(Name = "Date de création")]
-    public DateTime DateCreation { get; set; }
+    public DateOnly DateCreation { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Veuillez sélectionner une catégorie.")]
     [Display(Name = "Catégorie")]

@@ -1,12 +1,12 @@
 @model ProduitDto
 
 @{
-    ViewData["Title"] = "Supprimer la catégorie";
+    ViewData["Title"] = "Supprimer le produit";
 }
 
-<h1>Supprimer la catégorie</h1>
+<h1>Supprimer le produit</h1>
 
-<p class="text-danger">Voulez-vous vraiment supprimer cette catégorie ?</p>
+<p class="text-danger">Voulez-vous vraiment supprimer ce produit ?</p>
 
 <dl class="row">
     <dt class="col-sm-2">Nom</dt>
@@ -14,9 +14,6 @@
 
     <dt class="col-sm-2">Description</dt>
     <dd class="col-sm-10">@Model.Description</dd>
-
-    <dt class="col-sm-2">Produits</dt>
-    @*<dd class="col-sm-10">@Model.NombreProduits</dd>*@
 </dl>
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
