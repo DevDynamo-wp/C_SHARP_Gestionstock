@@ -1,0 +1,15 @@
+@model ModifierVenteDto
+@{ ViewData["Title"] = "Modifier la vente"; }
+
+<h1>Modifier la vente</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="DateVente" class="form-label"></label>
+        <input asp-for="DateVente" class="form-control" />
+        <span asp-validation-for="DateVente" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

@@ -1,0 +1,75 @@
+@model CreerVenteDto
+@{
+    ViewData["Title"] = "Nouvelle vente";
+    var produits = (SelectList)ViewBag.Produits;
+}
+
+<h1>Nouvelle vente</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="DateVente" class="form-label"></label>
+        <input asp-for="DateVente" class="form-control" />
+    </div>
+
+    <div id="lignes">
+        @for (var i = 0; i < Model.Lignes.Count; i++)
+        {
+            <div class="row mb-2 ligne">
+                <div class="col-7">
+                    <select name="Lignes[@i].ProduitId" class="form-select" required>
+                        <option value="">-- Produit --</option>
+                        @foreach (var p in produits)
+                        {
+                            <option value="@p.Value" selected="@(p.Value == Model.Lignes[i].ProduitId.ToString())">@p.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-3">
+                    <input name="Lignes[@i].Quantite" value="@Model.Lignes[i].Quantite" type="number" min="1" class="form-control" required />
+                </div>
+                <div class="col-2">
+                    <button type="button" class="btn btn-outline-danger retirer">Retirer</button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <button type="button" id="ajouter" class="btn btn-outline-primary mb-3">Ajouter un produit</button>
+    <br />
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <script>
+        const zone = document.getElementById('lignes');
+
+        // ASP.NET attend des index continus : Lignes[0], Lignes[1]...
+        function renumeroter() {
+            zone.querySelectorAll('.ligne').forEach((ligne, i) => {
+                ligne.querySelectorAll('[name]').forEach(champ => {
+                    champ.name = champ.name.replace(/\[\d+\]/, `[${i}]`);
+                });
+            });
+        }
+
+        document.getElementById('ajouter').addEventListener('click', () => {
+            const copie = zone.querySelector('.ligne').cloneNode(true);
+            copie.querySelector('select').value = '';
+            copie.querySelector('input').value = 1;
+            zone.appendChild(copie);
+            renumeroter();
+        });
+
+        zone.addEventListener('click', e => {
+            // On garde toujours au moins une ligne
+            if (e.target.classList.contains('retirer') && zone.querySelectorAll('.ligne').length > 1) {
+                e.target.closest('.ligne').remove();
+                renumeroter();
+            }
+        });
+    </script>
+}

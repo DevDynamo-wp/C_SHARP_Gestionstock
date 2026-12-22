@@ -1,0 +1,37 @@
+@model VenteDto
+@{ ViewData["Title"] = "Détails de la vente"; }
+
+<h1>@Model.Reference</h1>
+<p>Date : @Model.DateVente | Articles : @Model.NbreProduit | Total : @Model.TotalVente</p>
+
+@if (TempData["Erreur"] is string erreur)
+{
+    <div class="alert alert-danger">@erreur</div>
+}
+
+<a asp-controller="LignesVente" asp-action="Create" asp-route-venteId="@Model.Id" class="btn btn-primary mb-3">Ajouter une ligne</a>
+
+<table class="table">
+    <thead>
+        <tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var ligne in Model.Lignes)
+        {
+            <tr>
+                <td>@ligne.NomProduit</td>
+                <td>@ligne.PrixUnitaire</td>
+                <td>@ligne.Quantite</td>
+                <td>@(ligne.PrixUnitaire * ligne.Quantite)</td>
+                <td>
+                    <a asp-controller="LignesVente" asp-action="Edit" asp-route-id="@ligne.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <form asp-controller="LignesVente" asp-action="Delete" asp-route-id="@ligne.Id" asp-route-venteId="@Model.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Retirer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Retour</a>

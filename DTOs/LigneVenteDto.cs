@@ -8,5 +8,6 @@ public class LigneVenteDto
     public int Quantite { get; set; }
     public int VenteId {get; set;}
     public int ProduitId {get; set;}
+    public string NomProduit { get; set; } = string.Empty;
 
 }

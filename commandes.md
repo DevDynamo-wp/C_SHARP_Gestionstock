@@ -15,3 +15,11 @@ dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.0
 
 dotnet ef migrations add InitialCreate
 dotnet ef database update
+
+# mail
+1. Installer MailKit
+
+Dans le dossier du projet :
+
+powershell
+dotnet add package MailKit

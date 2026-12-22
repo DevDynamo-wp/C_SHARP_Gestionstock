@@ -8,6 +8,7 @@
     ".NETCoreApp,Version=v10.0": {
       "GestionProduits/1.0.0": {
         "dependencies": {
+          "MailKit": "5.2.0",
           "Microsoft.EntityFrameworkCore.Design": "10.0.0",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.0",
           "System.Security.Cryptography.Pkcs": "11.0.0-rc.3.26522.148"
@@ -21,6 +22,17 @@
           "lib/net6.0/Humanizer.dll": {
             "assemblyVersion": "2.14.0.0",
             "fileVersion": "2.14.1.48190"
+          }
+        }
+      },
+      "MailKit/5.2.0": {
+        "dependencies": {
+          "MimeKit.Core": "5.2.0"
+        },
+        "runtime": {
+          "lib/net10.0/MailKit.dll": {
+            "assemblyVersion": "5.2.0.0",
+            "fileVersion": "5.2.0.0"
           }
         }
       },
@@ -428,6 +440,14 @@
           }
         }
       },
+      "MimeKit.Core/5.2.0": {
+        "runtime": {
+          "lib/net10.0/MimeKit.Core.dll": {
+            "assemblyVersion": "5.2.0.0",
+            "fileVersion": "5.2.0.0"
+          }
+        }
+      },
       "Mono.TextTemplating/3.0.0": {
         "dependencies": {
           "System.CodeDom": "9.0.0"
@@ -651,6 +671,13 @@
       "path": "humanizer.core/2.14.1",
       "hashPath": "humanizer.core.2.14.1.nupkg.sha512"
     },
+    "MailKit/5.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Ppqoq2BKkwwDDQJgsNmNRmr+qkDH6WSG8T3HrjX+qhkIzbohpHak0idVT/aF1L8VFhnMHOGIMAfxh9/2acxteg==",
+      "path": "mailkit/5.2.0",
+      "hashPath": "mailkit.5.2.0.nupkg.sha512"
+    },
     "Microsoft.Build/17.7.2": {
       "type": "package",
       "serviceable": true,
@@ -755,6 +782,13 @@
       "sha512": "sha512-DMIeWDlxe0Wz0DIhJZ2FMoGQAN2yrGZOi5jjFhRYHWR5ONd0CS6IpAHlRnA7uA/5BF+BADvgsETxW2XrPiFc1A==",
       "path": "microsoft.net.stringtools/17.14.28",
       "hashPath": "microsoft.net.stringtools.17.14.28.nupkg.sha512"
+    },
+    "MimeKit.Core/5.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-70fuALKkNl9z/fpuRfIv7EkCsE27c649E0crdYlRiTBQiI5r/m55gDgoXMzi8XRO88s5D+6LOVsXoPkeODWvaQ==",
+      "path": "mimekit.core/5.2.0",
+      "hashPath": "mimekit.core.5.2.0.nupkg.sha512"
     },
     "Mono.TextTemplating/3.0.0": {
       "type": "package",

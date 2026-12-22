@@ -1,0 +1,22 @@
+@model ModifierLigneVenteDto
+@{ ViewData["Title"] = "Modifier la ligne"; }
+
+<h1>Modifier la ligne</h1>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="VenteId" />
+
+    <div class="mb-3">
+        <label asp-for="ProduitId" class="form-label"></label>
+        <select asp-for="ProduitId" asp-items="ViewBag.Produits" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Quantite" class="form-label"></label>
+        <input asp-for="Quantite" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-controller="Ventes" asp-action="Details" asp-route-id="@Model.VenteId" class="btn btn-secondary">Annuler</a>
+</form>

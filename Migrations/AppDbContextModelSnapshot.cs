@@ -44,6 +44,41 @@ namespace GestionProduits.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("GestionProduits.Models.LigneVente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("PrixUnitaire")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("ProduitId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("VenteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProduitId");
+
+                    b.HasIndex("VenteId");
+
+                    b.ToTable("LigneVentes");
+                });
+
             modelBuilder.Entity("GestionProduits.Models.Produit", b =>
                 {
                     b.Property<int>("Id")
@@ -81,6 +116,53 @@ namespace GestionProduits.Migrations
                     b.ToTable("Produits");
                 });
 
+            modelBuilder.Entity("GestionProduits.Models.Vente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("DateVente")
+                        .HasColumnType("date");
+
+                    b.Property<int>("NbreProduit")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<decimal>("TotalVente")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Ventes");
+                });
+
+            modelBuilder.Entity("GestionProduits.Models.LigneVente", b =>
+                {
+                    b.HasOne("GestionProduits.Models.Produit", "produit")
+                        .WithMany()
+                        .HasForeignKey("ProduitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionProduits.Models.Vente", "vente")
+                        .WithMany("LignesVente")
+                        .HasForeignKey("VenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("produit");
+
+                    b.Navigation("vente");
+                });
+
             modelBuilder.Entity("GestionProduits.Models.Produit", b =>
                 {
                     b.HasOne("GestionProduits.Models.Categorie", "Categorie")
@@ -95,6 +177,11 @@ namespace GestionProduits.Migrations
             modelBuilder.Entity("GestionProduits.Models.Categorie", b =>
                 {
                     b.Navigation("Produits");
+                });
+
+            modelBuilder.Entity("GestionProduits.Models.Vente", b =>
+                {
+                    b.Navigation("LignesVente");
                 });
 #pragma warning restore 612, 618
         }

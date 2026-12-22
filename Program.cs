@@ -2,6 +2,8 @@ using GestionProduits.Data;
 using GestionProduits.Interfaces;
 using GestionProduits.Services;
 using Microsoft.EntityFrameworkCore;
+using GestionProduits.BackgroundTasks;
+using GestionProduits.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,8 +15,19 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ICategorieService, CategorieService>();
 builder.Services.AddScoped<IProduitService, ProduitService>();
+builder.Services.AddScoped<IVenteService, VenteService>();
+builder.Services.AddScoped<ILigneVenteService, LigneVenteService>();
 
 builder.Services.AddControllersWithViews();
+
+// Lie la section "Email" de la configuration à la classe EmailSettings
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+
+// Service d'envoi d'email
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// Tâche de fond, démarrée automatiquement avec l'application
+builder.Services.AddHostedService<AlerteStockService>();
 
 var app = builder.Build();
 

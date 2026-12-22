@@ -15,20 +15,18 @@ public class VenteService : IVenteService
         _context = context;
     }
 
-
     public async Task<List<VenteDto>> ObtenirToutesAsync()
     {
         return await _context.Ventes
-            .AsNoTracking()
-            .OrderBy(v => v.DateVente)
+            .AsNoTracking()                      // lecture seule
+            .OrderByDescending(v => v.DateVente) // les plus récentes d'abord
             .Select(v => new VenteDto
             {
                 Id = v.Id,
                 Reference = v.Reference,
                 DateVente = v.DateVente,
-                TotalVente = v.TotalVente,
-                NbreProduit = v.NbreProduit
-                
+                NbreProduit = v.NbreProduit,
+                TotalVente = v.TotalVente
             })
             .ToListAsync();
     }
@@ -43,61 +41,92 @@ public class VenteService : IVenteService
                 Id = v.Id,
                 Reference = v.Reference,
                 DateVente = v.DateVente,
+                NbreProduit = v.NbreProduit,
                 TotalVente = v.TotalVente,
-                NbreProduit = v.NbreProduit
+                Lignes = v.LignesVente
+                    .OrderBy(l => l.Id)
+                    .Select(l => new LigneVenteDto
+                    {
+                        Id = l.Id,
+                        Reference = l.Reference,
+                        VenteId = l.VenteId,
+                        ProduitId = l.ProduitId,
+                        NomProduit = l.produit!.Nom,
+                        PrixUnitaire = l.PrixUnitaire,
+                        Quantite = l.Quantite
+                    })
+                    .ToList()
             })
             .FirstOrDefaultAsync();
     }
 
-    public async Task<Vente> CreerVenteAsync(CreerVenteDto dto)
+    public async Task CreerAsync(CreerVenteDto dto)
     {
-        // 1. Récupérer les produits concernés depuis la base pour avoir leurs vrais prix et stocks
-        var produitIds = dto.Lignes.Select(l => l.ProduitId).Distinct().ToList();
-        var produitsDb = await _context.Produits
-            .Where(p => produitIds.Contains(p.Id))
+        // Charge en une fois les produits demandés
+        var ids = dto.Lignes.Select(l => l.ProduitId).Distinct().ToList();
+        var produits = await _context.Produits
+            .Where(p => ids.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id);
 
-        // 2. Initialiser la vente avec les valeurs générées/calculées
         var vente = new Vente
         {
             Reference = $"VTE-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString()[..4].ToUpper()}",
-            DateVente = DateOnly.FromDateTime(DateTime.Now)
+            DateVente = dto.DateVente
         };
 
-        // 3. Construire chaque LigneVente
-        foreach (var ligneDto in dto.Lignes)
+        foreach (var ligne in dto.Lignes)
         {
-            if (!produitsDb.TryGetValue(ligneDto.ProduitId, out var produit))
-                throw new Exception($"Produit introuvable (ID: {ligneDto.ProduitId}).");
+            if (!produits.TryGetValue(ligne.ProduitId, out var produit))
+                throw new InvalidOperationException("Produit introuvable.");
 
-            if (produit.QuantiteStock < ligneDto.Quantite)
-                throw new Exception($"Stock insuffisant pour {produit.Nom}.");
+            if (produit.QuantiteStock < ligne.Quantite)
+                throw new InvalidOperationException($"Stock insuffisant pour {produit.Nom}.");
 
-            // Décrémenter le stock du produit
-            produit.QuantiteStock -= ligneDto.Quantite;
+            produit.QuantiteStock -= ligne.Quantite;
 
-            var ligneVente = new LigneVente
+            vente.LignesVente.Add(new LigneVente
             {
                 Reference = $"{vente.Reference}-L{vente.LignesVente.Count + 1}",
-                //VenteId = vente.Id,
                 ProduitId = produit.Id,
-                PrixUnitaire = produit.Prix, // Prix récupéré de la table Vente, pas du DTO !
-                Quantite = ligneDto.Quantite
-            };
-
-            vente.LignesVente.Add(ligneVente);
+                PrixUnitaire = produit.Prix, // prix lu en base, pas envoyé par le formulaire
+                Quantite = ligne.Quantite
+            });
         }
 
-        // 4. Calculer les totaux de la vente
         vente.NbreProduit = vente.LignesVente.Sum(l => l.Quantite);
         vente.TotalVente = vente.LignesVente.Sum(l => l.PrixUnitaire * l.Quantite);
 
-        // 5. Sauvegarder (EF Core enregistrera Vente et ses LignesVente en une seule transaction)
         _context.Ventes.Add(vente);
-        await _context.SaveChangesAsync();
-
-        return vente;
+        await _context.SaveChangesAsync(); // vente, lignes et stocks : une seule transaction
     }
 
-    
+    public async Task<bool> ModifierAsync(ModifierVenteDto dto)
+    {
+        var vente = await _context.Ventes.FindAsync(dto.Id);
+        if (vente is null) return false;
+
+        vente.DateVente = dto.DateVente;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> SupprimerAsync(int id)
+    {
+        var vente = await _context.Ventes
+            .Include(v => v.LignesVente)
+            .ThenInclude(l => l.produit)
+            .FirstOrDefaultAsync(v => v.Id == id);
+
+        if (vente is null) return false;
+
+        // Restitue le stock
+        foreach (var ligne in vente.LignesVente)
+            ligne.produit!.QuantiteStock += ligne.Quantite;
+
+        // Les lignes d'abord, à cause de DeleteBehavior.Restrict
+        _context.LigneVentes.RemoveRange(vente.LignesVente);
+        _context.Ventes.Remove(vente);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }
