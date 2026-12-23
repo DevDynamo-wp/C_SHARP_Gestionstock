@@ -23,3 +23,13 @@ Dans le dossier du projet :
 
 powershell
 dotnet add package MailKit
+
+# secret
+dotnet user-secrets init
+dotnet user-secrets set "ApiKeys:Stripe" "sk_test_12345"
+--netoyer
+dotnet user-secrets clear
+
+
+# dotnet .gitignore fichiers
+dotnet new gitignore

@@ -3,7 +3,7 @@ using GestionProduits.Interfaces;
 using GestionProduits.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using System.Net; // pour WebUtility.HtmlEncode
+using GestionProduits.Helpers;
 
 namespace GestionProduits.BackgroundTasks;
 
@@ -16,16 +16,13 @@ namespace GestionProduits.BackgroundTasks;
 public class AlerteStockService : BackgroundService
 {
     // Délai entre deux vérifications
-    private static readonly TimeSpan Intervalle = TimeSpan.FromHours(1);
+    private static readonly TimeSpan Intervalle = TimeSpan.FromMinutes(1);
 
     // La tâche vit aussi longtemps que l'application (singleton), alors que
     // AppDbContext est "scoped". On crée donc un scope à chaque vérification.
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly EmailSettings _settings;
     private readonly ILogger<AlerteStockService> _logger;
-
-    // Produits déjà signalés (en mémoire : vidé au redémarrage de l'application)
-    private readonly HashSet<int> _dejaSignales = new();
 
     public AlerteStockService(IServiceScopeFactory scopeFactory,
                               IOptions<EmailSettings> options,
@@ -73,48 +70,19 @@ public class AlerteStockService : BackgroundService
             .OrderBy(p => p.Nom)
             .ToListAsync(stoppingToken);
 
-        // 2. Oublier les produits réapprovisionnés, pour pouvoir les signaler à nouveau
-        _dejaSignales.IntersectWith(ruptures.Select(p => p.Id));
-
-        // 3. Ne garder que les nouvelles ruptures
-        var nouveaux = ruptures.Where(p => !_dejaSignales.Contains(p.Id)).ToList();
-        if (nouveaux.Count == 0) return;
 
         // 4. Construire les lignes du tableau : une ligne <tr> par produit.
         // HtmlEncode empêche un nom contenant < ou & de casser le HTML.
         // Les styles sont écrits sur chaque cellule, car Gmail les respecte mieux ainsi.
-        var lignes = string.Concat(nouveaux.Select(p => $"""
-            <tr>
-                <td style="border:1px solid #ccc; padding:8px;">{WebUtility.HtmlEncode(p.Nom)}</td>
-                <td style="border:1px solid #ccc; padding:8px; text-align:center;">{p.QuantiteStock}</td>
-            </tr>
-            """));
+        if (ruptures.Count == 0) return; // rien à signaler
 
-        // Corps complet de l'email
-        var message = $"""
-            <p>Bonjour,</p>
-            <p>Les produits suivants sont en rupture de stock :</p>
-            <table style="border-collapse:collapse; min-width:300px;">
-                <thead>
-                    <tr style="background-color:#f2f2f2;">
-                        <th style="border:1px solid #ccc; padding:8px; text-align:left;">Produit</th>
-                        <th style="border:1px solid #ccc; padding:8px;">Quantité</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {lignes}
-                </tbody>
-            </table>
-            <p>Merci de prévoir leur réapprovisionnement.</p>
-            """;
+        var message = "<p>Produits en rupture de stock :</p>" + TableauHtml.Construire(
+            new[] { "Produit", "Quantité" },
+            ruptures.Select(p => new[] { p.Nom, p.QuantiteStock.ToString() }));
 
         await emailService.EnvoyerAsync(_settings.Responsable,
-            $"Rupture de stock : {nouveaux.Count} produit(s)", message, stoppingToken);
+            $"Rupture de stock : {ruptures.Count} produit(s)", message, stoppingToken);
 
-        // 5. Mémoriser seulement APRÈS un envoi réussi (sinon on réessaiera)
-        foreach (var produit in nouveaux)
-            _dejaSignales.Add(produit.Id);
-
-        _logger.LogInformation("Alerte envoyée pour {Nombre} produit(s).", nouveaux.Count);
+        _logger.LogInformation("Alerte envoyée pour {Nombre} produit(s).", ruptures.Count);
     }
 }

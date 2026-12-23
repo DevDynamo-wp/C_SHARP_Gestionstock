@@ -29,6 +29,9 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 // Tâche de fond, démarrée automatiquement avec l'application
 builder.Services.AddHostedService<AlerteStockService>();
 
+builder.Services.AddHostedService<PointVentesService>();
+builder.Services.AddHostedService<ProduitsFinisService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
