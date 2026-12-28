@@ -16,7 +16,7 @@ namespace GestionProduits.BackgroundTasks;
 public class AlerteStockService : BackgroundService
 {
     // Délai entre deux vérifications
-    private static readonly TimeSpan Intervalle = TimeSpan.FromHours(1);
+    private readonly PlanificationSettings _planification;
 
     // La tâche vit aussi longtemps que l'application (singleton), alors que
     // AppDbContext est "scoped". On crée donc un scope à chaque vérification.
@@ -26,10 +26,12 @@ public class AlerteStockService : BackgroundService
 
     public AlerteStockService(IServiceScopeFactory scopeFactory,
                               IOptions<EmailSettings> options,
+                              IOptionsMonitor<PlanificationSettings> planifications,
                               ILogger<AlerteStockService> logger)
     {
         _scopeFactory = scopeFactory;
         _settings = options.Value;
+        _planification = planifications.Get("AlerteStock");
         _logger = logger;
     }
 
@@ -37,14 +39,17 @@ public class AlerteStockService : BackgroundService
     // stoppingToken est déclenché quand l'application s'arrête.
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(Intervalle);
+        using var timer = new PeriodicTimer(
+            TimeSpan.FromMinutes(_planification.IntervalleMinutes));
 
         // do/while : une première vérification immédiate, puis une par heure
         do
         {
             try
             {
-                await VerifierStockAsync(stoppingToken);
+                // On ne vérifie que les jours configurés
+                if (_planification.Jours.Contains(TacheProgrammee.Maintenant().DayOfWeek))
+                    await VerifierStockAsync(stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
@@ -58,31 +63,38 @@ public class AlerteStockService : BackgroundService
 
     private async Task VerifierStockAsync(CancellationToken stoppingToken)
     {
-        // Le scope et ses services sont libérés à la fin de la méthode
         using var scope = _scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
 
-        // 1. Lire les produits en rupture (lecture seule)
-        var ruptures = await context.Produits
-            .AsNoTracking()
-            .Where(p => p.QuantiteStock == 0)
+        // 1. Réarmer l'alerte des produits réapprovisionnés
+        var reapprovisionnes = await context.Produits
+            .Where(p => p.AlerteEnvoyee && p.QuantiteStock > p.SeuilAlerte)
+            .ToListAsync(stoppingToken);
+        reapprovisionnes.ForEach(p => p.AlerteEnvoyee = false);
+        await context.SaveChangesAsync(stoppingToken);
+
+        // 2. Produits sous leur seuil (suivis par EF, car on va les modifier)
+        var concernes = await context.Produits
+            .Where(p => p.QuantiteStock <= p.SeuilAlerte)
             .OrderBy(p => p.Nom)
             .ToListAsync(stoppingToken);
 
+        // 3. Aucun nouveau produit : pas d'email
+        if (concernes.All(p => p.AlerteEnvoyee)) return;
 
-        // 4. Construire les lignes du tableau : une ligne <tr> par produit.
-        // HtmlEncode empêche un nom contenant < ou & de casser le HTML.
-        // Les styles sont écrits sur chaque cellule, car Gmail les respecte mieux ainsi.
-        if (ruptures.Count == 0) return; // rien à signaler
-
-        var message = "<p>Produits en rupture de stock :</p>" + TableauHtml.Construire(
-            new[] { "Produit", "Quantité" },
-            ruptures.Select(p => new[] { p.Nom, p.QuantiteStock.ToString() }));
+        var message = "<p>Produits à réapprovisionner :</p>" + TableauHtml.Construire(
+            new[] { "Produit", "Quantité", "Seuil" },
+            concernes.Select(p => new[]
+            {
+                p.Nom, p.QuantiteStock.ToString(), p.SeuilAlerte.ToString()
+            }));
 
         await emailService.EnvoyerAsync(_settings.Responsable,
-            $"Rupture de stock : {ruptures.Count} produit(s)", message, stoppingToken);
+            $"Stock faible : {concernes.Count} produit(s)", message, stoppingToken);
 
-        _logger.LogInformation("Alerte envoyée pour {Nombre} produit(s).", ruptures.Count);
+        // 4. Marquer seulement après un envoi réussi
+        concernes.ForEach(p => p.AlerteEnvoyee = true);
+        await context.SaveChangesAsync(stoppingToken);
     }
 }

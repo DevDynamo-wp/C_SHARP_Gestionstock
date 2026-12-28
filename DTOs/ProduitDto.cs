@@ -12,6 +12,8 @@ public class ProduitDto
 
     public int QuantiteStock { get; set; }
 
+    public int SeuilAlerte { get; set; }
+
     public int CategorieId { get; set; }
 
     public DateOnly DateCreation { get; set; }

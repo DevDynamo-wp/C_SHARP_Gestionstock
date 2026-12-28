@@ -44,6 +44,36 @@ namespace GestionProduits.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("GestionProduits.Models.JournalEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateEnvoi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Destinataire")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Erreur")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Reussi")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Sujet")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JournalEmails");
+                });
+
             modelBuilder.Entity("GestionProduits.Models.LigneVente", b =>
                 {
                     b.Property<int>("Id")
@@ -87,6 +117,9 @@ namespace GestionProduits.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AlerteEnvoyee")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("CategorieId")
                         .HasColumnType("integer");
 
@@ -107,6 +140,9 @@ namespace GestionProduits.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.Property<int>("QuantiteStock")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SeuilAlerte")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");

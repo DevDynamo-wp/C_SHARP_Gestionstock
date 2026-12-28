@@ -44,6 +44,12 @@
     </div>
 
     <div class="mb-3">
+        <label asp-for="SeuilAlerte" class="form-label"></label>
+        <input asp-for="SeuilAlerte" class="form-control" />
+        <span asp-validation-for="SeuilAlerte" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="DateCreation" class="form-label"></label>
         <input asp-for="DateCreation" class="form-control" />
         <span asp-validation-for="DateCreation" class="text-danger"></span>

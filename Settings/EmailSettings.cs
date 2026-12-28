@@ -20,4 +20,7 @@ public class EmailSettings
 
     // Adresse qui reçoit les alertes
     public string Responsable { get; set; } = string.Empty;
+
+    public int Tentatives { get; set; } = 3;
+    public int DelaiSecondes { get; set; } = 60;
 }

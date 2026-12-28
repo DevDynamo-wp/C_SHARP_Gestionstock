@@ -14,6 +14,9 @@ public class Produit
 
     public DateOnly DateCreation { get; set; }
 
+    public int SeuilAlerte { get; set; }     // alerte quand le stock atteint ce niveau
+    public bool AlerteEnvoyee { get; set; }  // évite de signaler deux fois
+
     // Clé étrangère vers la table Categories
     public int CategorieId { get; set; }
 

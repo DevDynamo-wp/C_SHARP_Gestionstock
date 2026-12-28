@@ -72,7 +72,9 @@ public class ProduitsController : Controller
             CategorieId = produit.CategorieId,
             Prix = produit.Prix,
             QuantiteStock = produit.QuantiteStock,
-            Description = produit.Description
+            Description = produit.Description,
+            SeuilAlerte = produit.SeuilAlerte,
+            DateCreation = produit.DateCreation
         };
 
         await ChargerCategoriesAsync(produit.CategorieId);

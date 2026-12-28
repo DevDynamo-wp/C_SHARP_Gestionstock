@@ -31,4 +31,8 @@ public class CreerProduitDto
     [Range(1, int.MaxValue, ErrorMessage = "Veuillez sélectionner une catégorie.")]
     [Display(Name = "Catégorie")]
     public int CategorieId { get; set; }
+
+    [Range(0, int.MaxValue, ErrorMessage = "Le seuil ne peut pas être négatif.")]
+    [Display(Name = "Seuil d'alerte")]
+    public int SeuilAlerte { get; set; }
 }

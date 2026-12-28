@@ -28,6 +28,7 @@ public class ProduitService : IProduitService
                 Description = p.Description,
                 Prix = p.Prix,
                 QuantiteStock = p.QuantiteStock,
+                SeuilAlerte = p.SeuilAlerte,
                 DateCreation = p.DateCreation
                 
             })
@@ -47,6 +48,7 @@ public class ProduitService : IProduitService
                 Description = p.Description,
                 Prix = p.Prix,
                 QuantiteStock = p.QuantiteStock,
+                SeuilAlerte = p.SeuilAlerte,
                 DateCreation = p.DateCreation
             })
             .FirstOrDefaultAsync();
@@ -61,6 +63,7 @@ public class ProduitService : IProduitService
                 Description = dto.Description,
                 Prix = dto.Prix,
                 QuantiteStock = dto.QuantiteStock,
+                SeuilAlerte = dto.SeuilAlerte,
                 DateCreation = dto.DateCreation
         };
 
@@ -82,6 +85,7 @@ public class ProduitService : IProduitService
         produit.Description = dto.Description;
         produit.Prix = dto.Prix;
         produit.QuantiteStock = dto.QuantiteStock;
+        produit.SeuilAlerte = dto.SeuilAlerte;
         produit.DateCreation = dto.DateCreation;
 
         await _context.SaveChangesAsync();

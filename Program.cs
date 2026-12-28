@@ -26,6 +26,17 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Emai
 // Service d'envoi d'email
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// Une configuration nommée par tâche, vérifiée dès le démarrage
+foreach (var nom in new[] { "AlerteStock", "PointVentes", "ProduitsFinis" })
+{
+    builder.Services.AddOptions<PlanificationSettings>(nom)
+        .Bind(builder.Configuration.GetSection($"Planification:{nom}"))
+        .Validate(p => p.Jours.Length > 0
+                && (nom == "AlerteStock" ? p.IntervalleMinutes > 0 : p.Heure != null),
+            $"Planification:{nom} est incomplète dans appsettings.json.")
+        .ValidateOnStart();
+}
+
 // Tâche de fond, démarrée automatiquement avec l'application
 builder.Services.AddHostedService<AlerteStockService>();
 

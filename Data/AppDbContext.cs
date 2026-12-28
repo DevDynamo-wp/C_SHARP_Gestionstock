@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<Produit> Produits => Set<Produit>();
     public DbSet<Vente> Ventes => Set<Vente>();
     public DbSet<LigneVente> LigneVentes => Set<LigneVente>();
+    public DbSet<JournalEmail> JournalEmails { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Categorie>(entity =>

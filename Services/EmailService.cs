@@ -1,4 +1,6 @@
+using GestionProduits.Data;
 using GestionProduits.Interfaces;
+using GestionProduits.Models;
 using GestionProduits.Settings;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -8,43 +10,91 @@ using MimeKit;
 
 namespace GestionProduits.Services;
 
-/// <summary>
-/// Envoie les emails via le SMTP de Gmail, avec la bibliothèque MailKit.
-/// </summary>
 public class EmailService : IEmailService
 {
     private readonly EmailSettings _settings;
+    private readonly AppDbContext _context;
+    private readonly ILogger<EmailService> _logger;
 
-    // IOptions<T> fournit la section de configuration déjà convertie en objet
-    public EmailService(IOptions<EmailSettings> options)
+    public EmailService(IOptions<EmailSettings> options, AppDbContext context,
+                        ILogger<EmailService> logger)
     {
         _settings = options.Value;
+        _context = context;
+        _logger = logger;
     }
 
     public async Task EnvoyerAsync(string destinataire, string sujet, string message,
-                                   CancellationToken cancellationToken = default)
+                               CancellationToken cancellationToken = default)
     {
-        // 1. Construire le message
+        var journal = new JournalEmail { Destinataire = destinataire, Sujet = sujet };
+
+        try
+        {
+            for (var essai = 1; ; essai++)
+            {
+                try
+                {
+                    await TransmettreAsync(destinataire, sujet, message, cancellationToken);
+                    journal.Reussi = true;
+                    break; // envoyé : on sort de la boucle
+                }
+                // Au dernier essai, le filtre est faux et l'erreur remonte
+                catch (Exception ex) when (essai < _settings.Tentatives
+                                        && !cancellationToken.IsCancellationRequested)
+                {
+                    _logger.LogWarning(ex, "Essai {Essai} échoué, nouvelle tentative.", essai);
+                    await Task.Delay(TimeSpan.FromSeconds(_settings.DelaiSecondes),
+                                    cancellationToken);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            journal.Erreur = ex.Message;
+            throw;
+        }
+        finally
+        {
+            await EnregistrerAsync(journal);
+        }
+    }
+
+    private async Task TransmettreAsync(string destinataire, string sujet, string message,
+                                        CancellationToken token)
+    {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_settings.Expediteur));
         email.To.Add(MailboxAddress.Parse(destinataire));
         email.Subject = sujet;
-        // "html" permet d'afficher un tableau dans l'email
         email.Body = new TextPart("html") { Text = message };
 
-        // 2. "using" ferme proprement la connexion à la fin de la méthode
         using var client = new SmtpClient();
-
-        // 3. Se connecter puis passer en connexion chiffrée (STARTTLS)
         await client.ConnectAsync(_settings.Serveur, _settings.Port,
-                                  SecureSocketOptions.StartTls, cancellationToken);
+                                SecureSocketOptions.StartTls, token);
+        await client.AuthenticateAsync(_settings.Expediteur, _settings.MotDePasse, token);
+        await client.SendAsync(email, token);
 
-        // 4. S'identifier auprès de Gmail
-        await client.AuthenticateAsync(_settings.Expediteur, _settings.MotDePasse,
-                                       cancellationToken);
+        try { await client.DisconnectAsync(true, token); }
+        catch (Exception ex)
+        {
+            // Le message est déjà parti : ne surtout pas le renvoyer
+            _logger.LogWarning(ex, "Erreur à la déconnexion.");
+        }
+    }
 
-        // 5. Envoyer puis se déconnecter
-        await client.SendAsync(email, cancellationToken);
-        await client.DisconnectAsync(true, cancellationToken);
+    private async Task EnregistrerAsync(JournalEmail journal)
+    {
+        try
+        {
+            journal.DateEnvoi = DateTime.UtcNow;
+            _context.JournalEmails.Add(journal);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            // Un problème de journal ne doit pas faire croire à un échec d'envoi
+            _logger.LogError(ex, "Impossible d'enregistrer l'envoi dans le journal.");
+        }
     }
 }

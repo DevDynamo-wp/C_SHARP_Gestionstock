@@ -10,16 +10,13 @@ namespace GestionProduits.BackgroundTasks;
 public class ProduitsFinisService : TacheProgrammee
 {
     public ProduitsFinisService(IServiceScopeFactory scopeFactory,
-        IOptions<EmailSettings> options, ILogger<ProduitsFinisService> logger)
-        : base(scopeFactory, options, logger) { }
+    IOptions<EmailSettings> options,
+    IOptionsMonitor<PlanificationSettings> planifications,
+    ILogger<ProduitsFinisService> logger)
+    : base(scopeFactory, options, planifications.Get("ProduitsFinis"), logger) { }
 
-    // Tous les jours sauf le dimanche
-    protected override DayOfWeek[] Jours => new[]
-    {
-        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
-        DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday
-    };
 
+    protected override string PrefixeSujet => "Point des ventes";
     protected override async Task ExecuterTacheAsync(AppDbContext context,
         IEmailService emailService, DateTime maintenant, CancellationToken token)
     {
