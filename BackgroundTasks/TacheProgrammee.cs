@@ -29,7 +29,7 @@ public abstract class TacheProgrammee : BackgroundService
 
     // Chaque tâche précise ses jours, son heure et son travail
     protected abstract DayOfWeek[] Jours { get; }
-    protected virtual TimeOnly Heure => new(17, 0);
+    protected virtual TimeOnly Heure => new(15, 50);
     protected abstract Task ExecuterTacheAsync(AppDbContext context,
         IEmailService emailService, DateTime maintenant, CancellationToken token);
 

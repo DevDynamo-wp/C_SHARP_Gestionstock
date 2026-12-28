@@ -13,7 +13,7 @@ public class PointVentesService : TacheProgrammee
         IOptions<EmailSettings> options, ILogger<PointVentesService> logger)
         : base(scopeFactory, options, logger) { }
 
-    protected override DayOfWeek[] Jours => new[] { DayOfWeek.Wednesday, DayOfWeek.Friday };
+    protected override DayOfWeek[] Jours => new[] { DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
 
     protected override async Task ExecuterTacheAsync(AppDbContext context,
         IEmailService emailService, DateTime maintenant, CancellationToken token)

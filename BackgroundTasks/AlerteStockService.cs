@@ -16,7 +16,7 @@ namespace GestionProduits.BackgroundTasks;
 public class AlerteStockService : BackgroundService
 {
     // Délai entre deux vérifications
-    private static readonly TimeSpan Intervalle = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan Intervalle = TimeSpan.FromHours(1);
 
     // La tâche vit aussi longtemps que l'application (singleton), alors que
     // AppDbContext est "scoped". On crée donc un scope à chaque vérification.
