@@ -1,8 +1,31 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model List<GestionProduits.Models.Produit>
+@{ ViewData["Title"] = "Accueil"; }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="entete">
+    <h1>Aujourd’hui en boutique</h1>
+    <a asp-controller="Ventes" asp-action="Create" class="btn btn-primary">Nouvelle vente</a>
+</div>
+<div class="chiffres">
+    <div class="carte">Ventes sur 7 jours<div class="chiffre">@ViewBag.Total.ToString("N0") FCFA</div></div>
+    <div class="carte">Nombre de ventes<div class="chiffre">@ViewBag.Nombre</div></div>
+    <div class="carte">Produits à réapprovisionner<div class="chiffre">@Model.Count</div></div>
+</div>
+<div class="carte">
+    <h2>À réapprovisionner</h2>
+    @if (Model.Count == 0)
+    {
+        <p class="vide">Tous les produits sont au-dessus de leur seuil.</p>
+    }
+    else
+    {
+        <table class="table">
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Nom</td>
+                    <td class="nombre"><partial name="_Stock" model="(p.QuantiteStock, p.SeuilAlerte)" /></td>
+                </tr>
+            }
+        </table>
+    }
 </div>

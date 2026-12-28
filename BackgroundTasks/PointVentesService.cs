@@ -61,7 +61,7 @@ public class PointVentesService : TacheProgrammee
 
         var comparaison = $"<p>Semaine précédente : {totalAvant:N2}. Évolution : {evolution}.</p>";
         string message;
-        PieceJointe? fichier = null;
+        var fichiers = new List<PieceJointe>();
 
         if (!ventes.Any(v => v.LignesVente.Any()))
         {
@@ -92,11 +92,12 @@ public class PointVentesService : TacheProgrammee
                     new[] { "Rang", "Produit", "Quantité", "Montant" },
                     parProduit
                 );
-            fichier = new PieceJointe($"ventes_{debut:yyyyMMdd}_{fin:yyyyMMdd}.xlsx",
-                          ExcelVentes.Construire(ventes));
+            var nom = $"ventes_{debut:yyyyMMdd}_{fin:yyyyMMdd}";
+            fichiers.Add(new PieceJointe($"{nom}.xlsx", ExcelVentes.Construire(ventes)));
+            fichiers.Add(new PieceJointe($"{nom}.pdf", PdfVentes.Construire(ventes, debut, fin)));
         }
 
         await emailService.EnvoyerAsync(Planification.DestinatairesOu(Settings.Responsable),
-            "Point des ventes", message, token, fichier);
+            "Point des ventes", message, token, fichiers);
         }
 }

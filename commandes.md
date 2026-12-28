@@ -33,3 +33,7 @@ dotnet user-secrets clear
 
 # dotnet .gitignore fichiers
 dotnet new gitignore
+
+# document
+- Excel : dotnet add package ClosedXML
+- PDF : dotnet add package QuestPDF

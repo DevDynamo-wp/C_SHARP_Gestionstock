@@ -1,0 +1,12 @@
+@model (int Quantite, int Seuil)
+@{
+    var max = Math.Max(Model.Seuil * 3, Math.Max(Model.Quantite, 10));
+    var etat = Model.Quantite == 0 ? "epuise" : Model.Quantite <= Model.Seuil ? "faible" : "";
+}
+<span class="stock @etat">
+    <span class="jauge" aria-hidden="true">
+        <i style="width:@(Model.Quantite * 100 / max)%"></i>
+        <b style="left:@(Model.Seuil * 100 / max)%"></b>
+    </span>
+    @(Model.Quantite == 0 ? "Épuisé" : etat == "faible" ? $"{Model.Quantite}, faible" : $"{Model.Quantite}")
+</span>

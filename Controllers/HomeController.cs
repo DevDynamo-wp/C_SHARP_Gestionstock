@@ -1,14 +1,32 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using GestionProduits.Models;
+using GestionProduits.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace GestionProduits.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly AppDbContext _context;
+    public HomeController(AppDbContext context) => _context = context;
+
+    
+    
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var depuis = DateOnly.FromDateTime(DateTime.Today).AddDays(-6);
+        var semaine = _context.Ventes.Where(v => v.DateVente >= depuis);
+
+        ViewBag.Total = await semaine.SumAsync(v => v.TotalVente);
+        ViewBag.Nombre = await semaine.CountAsync();
+
+        var aCommander = await _context.Produits.AsNoTracking()
+            .Where(p => p.QuantiteStock <= p.SeuilAlerte)
+            .OrderBy(p => p.QuantiteStock)
+            .ToListAsync();
+
+        return View(aCommander);
     }
 
     public IActionResult Privacy()

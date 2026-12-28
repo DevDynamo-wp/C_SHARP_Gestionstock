@@ -26,7 +26,7 @@ public class EmailService : IEmailService
 
     public async Task EnvoyerAsync(string destinataire, string sujet, string message,
                                 CancellationToken cancellationToken = default,
-                                PieceJointe? pieceJointe = null)
+                                IReadOnlyList<PieceJointe>? piecesJointes = null)
     {
         var journal = new JournalEmail { Destinataire = destinataire, Sujet = sujet };
 
@@ -36,7 +36,7 @@ public class EmailService : IEmailService
             {
                 try
                 {
-                    await TransmettreAsync(destinataire, sujet, message, pieceJointe, cancellationToken);
+                    await TransmettreAsync(destinataire, sujet, message, piecesJointes, cancellationToken);
                     journal.Reussi = true;
                     break; // envoyé : on sort de la boucle
                 }
@@ -62,7 +62,7 @@ public class EmailService : IEmailService
     }
 
     private async Task TransmettreAsync(string destinataire, string sujet, string message,
-                                        PieceJointe? pieceJointe, CancellationToken token)
+                                        IReadOnlyList<PieceJointe>? piecesJointes, CancellationToken token)
     {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_settings.Expediteur));
@@ -71,8 +71,8 @@ public class EmailService : IEmailService
         email.Subject = sujet;
         // BodyBuilder assemble le texte HTML et la pièce jointe
         var corps = new BodyBuilder { HtmlBody = message };
-        if (pieceJointe is not null)
-            corps.Attachments.Add(pieceJointe.Nom, pieceJointe.Contenu);
+        foreach (var piece in piecesJointes ?? Array.Empty<PieceJointe>())
+            corps.Attachments.Add(piece.Nom, piece.Contenu);
         email.Body = corps.ToMessageBody();
 
         using var client = new SmtpClient();

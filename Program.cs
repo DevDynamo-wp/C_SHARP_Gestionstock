@@ -45,6 +45,8 @@ builder.Services.AddSingleton<PointVentesService>();
 builder.Services.AddSingleton<ProduitsFinisService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PointVentesService>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ProduitsFinisService>());
+// Licence obligatoire, sinon la génération du PDF échoue
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var app = builder.Build();
 
