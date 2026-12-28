@@ -40,8 +40,11 @@ foreach (var nom in new[] { "AlerteStock", "PointVentes", "ProduitsFinis" })
 // Tâche de fond, démarrée automatiquement avec l'application
 builder.Services.AddHostedService<AlerteStockService>();
 
-builder.Services.AddHostedService<PointVentesService>();
-builder.Services.AddHostedService<ProduitsFinisService>();
+// Une seule instance, utilisée par la planification ET par le contrôleur
+builder.Services.AddSingleton<PointVentesService>();
+builder.Services.AddSingleton<ProduitsFinisService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PointVentesService>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ProduitsFinisService>());
 
 var app = builder.Build();
 

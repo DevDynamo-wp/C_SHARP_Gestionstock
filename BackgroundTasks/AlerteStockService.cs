@@ -90,7 +90,7 @@ public class AlerteStockService : BackgroundService
                 p.Nom, p.QuantiteStock.ToString(), p.SeuilAlerte.ToString()
             }));
 
-        await emailService.EnvoyerAsync(_settings.Responsable,
+        await emailService.EnvoyerAsync(_planification.DestinatairesOu(_settings.Responsable),
             $"Stock faible : {concernes.Count} produit(s)", message, stoppingToken);
 
         // 4. Marquer seulement après un envoi réussi

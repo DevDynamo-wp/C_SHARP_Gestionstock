@@ -25,7 +25,8 @@ public class EmailService : IEmailService
     }
 
     public async Task EnvoyerAsync(string destinataire, string sujet, string message,
-                               CancellationToken cancellationToken = default)
+                                CancellationToken cancellationToken = default,
+                                PieceJointe? pieceJointe = null)
     {
         var journal = new JournalEmail { Destinataire = destinataire, Sujet = sujet };
 
@@ -35,7 +36,7 @@ public class EmailService : IEmailService
             {
                 try
                 {
-                    await TransmettreAsync(destinataire, sujet, message, cancellationToken);
+                    await TransmettreAsync(destinataire, sujet, message, pieceJointe, cancellationToken);
                     journal.Reussi = true;
                     break; // envoyé : on sort de la boucle
                 }
@@ -61,13 +62,18 @@ public class EmailService : IEmailService
     }
 
     private async Task TransmettreAsync(string destinataire, string sujet, string message,
-                                        CancellationToken token)
+                                        PieceJointe? pieceJointe, CancellationToken token)
     {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_settings.Expediteur));
-        email.To.Add(MailboxAddress.Parse(destinataire));
+        // Accepte une ou plusieurs adresses (le point-virgule est converti en virgule)
+        email.To.AddRange(InternetAddressList.Parse(destinataire.Replace(';', ',')));
         email.Subject = sujet;
-        email.Body = new TextPart("html") { Text = message };
+        // BodyBuilder assemble le texte HTML et la pièce jointe
+        var corps = new BodyBuilder { HtmlBody = message };
+        if (pieceJointe is not null)
+            corps.Attachments.Add(pieceJointe.Nom, pieceJointe.Contenu);
+        email.Body = corps.ToMessageBody();
 
         using var client = new SmtpClient();
         await client.ConnectAsync(_settings.Serveur, _settings.Port,

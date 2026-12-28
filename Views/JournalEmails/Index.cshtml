@@ -6,6 +6,34 @@
 
 <h1>Historique des emails</h1>
 
+@if (TempData["Message"] is string info)
+{
+    <div class="alert alert-info">@info</div>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>Tâche</th><th>Dernier envoi</th><th>Prochain envoi</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var t in (List<GestionProduits.Controllers.TacheSuivi>)ViewBag.Taches)
+        {
+            <tr>
+                <td>@t.Nom</td>
+                <td>@(t.DernierEnvoi is DateTime d
+                        ? TimeZoneInfo.ConvertTimeFromUtc(d, fuseau).ToString("dd/MM/yyyy HH:mm")
+                        : "Jamais")</td>
+                <td>@t.ProchainEnvoi.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    <form asp-action="Envoyer" asp-route-nom="@t.Nom" method="post">
+                        <button type="submit" class="btn btn-sm btn-primary">Envoyer maintenant</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
 @if (Model.Count == 0)
 {
     <p>Aucun email n'a encore été envoyé.</p>

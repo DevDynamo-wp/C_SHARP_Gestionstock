@@ -16,7 +16,7 @@ public class ProduitsFinisService : TacheProgrammee
     : base(scopeFactory, options, planifications.Get("ProduitsFinis"), logger) { }
 
 
-    protected override string PrefixeSujet => "Point des ventes";
+    protected override string PrefixeSujet => "Produits finis";
     protected override async Task ExecuterTacheAsync(AppDbContext context,
         IEmailService emailService, DateTime maintenant, CancellationToken token)
     {
@@ -32,7 +32,7 @@ public class ProduitsFinisService : TacheProgrammee
                 new[] { "Produit", "Quantité" },
                 produits.Select(p => new[] { p.Nom, p.QuantiteStock.ToString() }));
 
-        await emailService.EnvoyerAsync(Settings.Responsable,
+        await emailService.EnvoyerAsync(Planification.DestinatairesOu(Settings.Responsable),
             $"Produits finis du {maintenant:dd/MM/yyyy}", message, token);
     }
 }

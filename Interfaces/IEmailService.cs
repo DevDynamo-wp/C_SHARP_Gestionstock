@@ -1,11 +1,12 @@
 namespace GestionProduits.Interfaces;
 
-/// <summary>
-/// Contrat d'envoi d'email. Le reste de l'application ne sait pas
-/// que Gmail est utilisé : on pourra changer de fournisseur sans le modifier.
-/// </summary>
+// Un fichier à joindre : son nom et son contenu
+public record PieceJointe(string Nom, byte[] Contenu);
+
 public interface IEmailService
 {
+    // pieceJointe est facultative : les appels existants ne changent pas
     Task EnvoyerAsync(string destinataire, string sujet, string message,
-                      CancellationToken cancellationToken = default);
+                      CancellationToken cancellationToken = default,
+                      PieceJointe? pieceJointe = null);
 }

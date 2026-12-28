@@ -1,23 +1,34 @@
 using GestionProduits.Data;
 using GestionProduits.Interfaces;
 using GestionProduits.Settings;
-using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace GestionProduits.BackgroundTasks;
 
 public abstract class TacheProgrammee : BackgroundService
 {
-    private static readonly TimeZoneInfo Fuseau =
-        TimeZoneInfo.FindSystemTimeZoneById("Africa/Porto-Novo");
+    private static readonly TimeZoneInfo Fuseau = TimeZoneInfo.FindSystemTimeZoneById(
+        "Africa/Porto-Novo"
+    );
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger _logger;
     protected readonly EmailSettings Settings;
     protected readonly PlanificationSettings Planification;
 
-    protected TacheProgrammee(IServiceScopeFactory scopeFactory,
-        IOptions<EmailSettings> options, PlanificationSettings planification, ILogger logger)
+    // Accès depuis la page de suivi
+    public string Nom => PrefixeSujet;
+    public DateTime ProchainEnvoi => ProchaineExecution(Maintenant());
+
+    public Task EnvoyerMaintenantAsync() => ExecuterAsync(Maintenant(), CancellationToken.None);
+
+    protected TacheProgrammee(
+        IServiceScopeFactory scopeFactory,
+        IOptions<EmailSettings> options,
+        PlanificationSettings planification,
+        ILogger logger
+    )
     {
         _scopeFactory = scopeFactory;
         Settings = options.Value;
@@ -25,12 +36,15 @@ public abstract class TacheProgrammee : BackgroundService
         _logger = logger;
     }
 
-    protected abstract Task ExecuterTacheAsync(AppDbContext context,
-        IEmailService emailService, DateTime maintenant, CancellationToken token);
+    protected abstract Task ExecuterTacheAsync(
+        AppDbContext context,
+        IEmailService emailService,
+        DateTime maintenant,
+        CancellationToken token
+    );
 
     // Heure du Bénin, utilisée aussi par l'alerte de stock
-    public static DateTime Maintenant() =>
-        TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Fuseau);
+    public static DateTime Maintenant() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Fuseau);
 
     private DateTime ProchaineExecution(DateTime apres)
     {
@@ -47,7 +61,10 @@ public abstract class TacheProgrammee : BackgroundService
     {
         var reference = Maintenant();
 
-        try { await RattraperAsync(reference, stoppingToken); }
+        try
+        {
+            await RattraperAsync(reference, stoppingToken);
+        }
         catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
         {
             _logger.LogError(ex, "Échec du rattrapage.");
@@ -62,7 +79,10 @@ public abstract class TacheProgrammee : BackgroundService
             if (attente > TimeSpan.Zero)
                 await Task.Delay(attente, stoppingToken);
 
-            try { await ExecuterAsync(prochaine, stoppingToken); }
+            try
+            {
+                await ExecuterAsync(prochaine, stoppingToken);
+            }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 _logger.LogError(ex, "Échec de la tâche programmée.");
@@ -79,7 +99,9 @@ public abstract class TacheProgrammee : BackgroundService
         await ExecuterTacheAsync(
             scope.ServiceProvider.GetRequiredService<AppDbContext>(),
             scope.ServiceProvider.GetRequiredService<IEmailService>(),
-            prevue, token);
+            prevue,
+            token
+        );
     }
 
     private async Task RattraperAsync(DateTime maintenant, CancellationToken token)
@@ -89,16 +111,20 @@ public abstract class TacheProgrammee : BackgroundService
         while (prevue > maintenant || !Planification.Jours.Contains(prevue.DayOfWeek))
             prevue = prevue.AddDays(-1);
 
-        if (maintenant - prevue > TimeSpan.FromHours(24)) return; // trop ancien
+        if (maintenant - prevue > TimeSpan.FromHours(24))
+            return; // trop ancien
 
         var prevueUtc = TimeZoneInfo.ConvertTimeToUtc(prevue, Fuseau);
 
         using (var scope = _scopeFactory.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var dejaEnvoye = await context.JournalEmails.AnyAsync(j =>
-                j.Reussi && j.DateEnvoi >= prevueUtc && j.Sujet.StartsWith(PrefixeSujet), token);
-            if (dejaEnvoye) return;
+            var dejaEnvoye = await context.JournalEmails.AnyAsync(
+                j => j.Reussi && j.DateEnvoi >= prevueUtc && j.Sujet.StartsWith(PrefixeSujet),
+                token
+            );
+            if (dejaEnvoye)
+                return;
         }
 
         _logger.LogInformation("{Tache} : rattrapage de l'envoi du {Date}", GetType().Name, prevue);
